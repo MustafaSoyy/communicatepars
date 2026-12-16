@@ -109,6 +109,21 @@ let hidclientLastError = "";
 let weylusReady = false;
 let weylusLastError = "";
 
+// Device-control and system-management endpoints are local desktop APIs.
+// Keep the explicitly shared file-transfer interface available on the LAN.
+app.use((req, res, next) => {
+  const address = req.socket.remoteAddress;
+  const local = address === "127.0.0.1" || address === "::1" ||
+    address === "::ffff:127.0.0.1";
+  const shared = req.path === "/share" || req.path === "/share/health" ||
+    (req.method === "GET" && (req.path === "/share/files" ||
+      req.path.startsWith("/share/files/"))) ||
+    (req.method === "POST" && req.path === "/share/upload");
+  if (!local && !shared) {
+    return res.status(403).json({ success: false, message: "Bu işlem yalnızca yerel masaüstünden yapılabilir." });
+  }
+  next();
+});
 app.use(cors());
 app.use(express.json());
 
