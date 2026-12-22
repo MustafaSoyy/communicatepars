@@ -8,6 +8,7 @@ const path = require("path");
 const multer = require("multer");
 
 const app = express();
+app.disable("x-powered-by");
 const PORT = Number(process.env.PORT || 5050);
 const HOST = process.env.HOST || "0.0.0.0";
 const SHARE_DIR = process.env.COMMUNICATEPARS_SHARE_DIR ||
@@ -16,7 +17,10 @@ const HOTSPOT_CONNECTION = process.env.COMMUNICATEPARS_HOTSPOT_CONNECTION || "Co
 const HOTSPOT_SSID = process.env.COMMUNICATEPARS_HOTSPOT_SSID || "CommunicatePars";
 const HOTSPOT_PASSWORD = process.env.COMMUNICATEPARS_HOTSPOT_PASSWORD || "CommunicatePars123";
 const MAX_FILE_SIZE = Number(process.env.COMMUNICATEPARS_MAX_FILE_SIZE || 2 * 1024 * 1024 * 1024);
-fs.mkdirSync(SHARE_DIR, { recursive: true });
+if (!Number.isSafeInteger(MAX_FILE_SIZE) || MAX_FILE_SIZE <= 0) {
+  throw new Error("COMMUNICATEPARS_MAX_FILE_SIZE must be a positive integer");
+}
+fs.mkdirSync(SHARE_DIR, { recursive: true, mode: 0o700 });
 
 function repairFilenameEncoding(name) {
   const value = String(name || "dosya");
