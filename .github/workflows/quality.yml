@@ -19,6 +19,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Check Bash entry points
+        run: |
+          for script in check-system.sh install-pardus.sh start-communicatepars.sh; do
+            bash -n "$script"
+          done
       - run: npm ci --prefix server
       - run: npm run check --prefix server
       - run: npm ci --prefix desktop
